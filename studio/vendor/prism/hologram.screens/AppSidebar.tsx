@@ -353,7 +353,7 @@ export function AppSidebar() {
             <SidebarMenu ref={reorder.list} data-dragging={reorder.dragging ? "" : undefined} aria-describedby="reorder-help"
               className="data-[dragging]:cursor-grabbing data-[dragging]:select-none [&_[data-lifted]>*]:scale-[1.03] [&_[data-lifted]>*]:bg-popover [&_[data-lifted]>*]:shadow-lg [&_[data-lifted]]:z-10">
               {reorder.order.flatMap(afterLibrary).map(byTo).map((item) => (
-                <SidebarMenuItem key={item.to} {...(item.to === THEATER ? {} : reorder.handle(item.to))}>
+                <SidebarMenuItem key={item.to} {...(item.to === THEATER ? {} : reorder.handle(item.to))} {...(item.to === "/messenger" ? { onPointerEnter: warmMessenger, onFocusCapture: warmMessenger } : {})}>
                   <SidebarMenuButton asChild={item.to !== SEARCH} tooltip={tip(item.title)} isActive={item.to !== SEARCH && isActive(item.to, item.exact)} {...open(item)}
                     className="transition-[transform,box-shadow,background-color] duration-150">
                     {item.to === SEARCH ? <><item.icon /><span>{item.title}</span></> : <Link to={item.to}><item.icon /><span>{item.title}</span></Link>}
@@ -785,12 +785,14 @@ export function StorePage() {
 let messengerAt: Promise<Holo> | null = null;
 const messengerHolo = () => (messengerAt ??= fetch(`${MESSENGER}holo.json`).then((r) => r.json())
   .then((h) => ({ sha256: h.sha256, url: new URL(h.url, MESSENGER).href })).then((h) => (isHolo(h) ? h : MESSENGER_HOLO), () => MESSENGER_HOLO));
-// Once Foundry is idle, the pointer is read and the shell is loaded once with no app, in a hidden frame, then let go:
-// its page and modules are then in the cache the window's frame reads. The browser keeps a frame's cache apart by the
-// page it sits in, so a prefetch from this page would not reach it. On a cold cache a first open drew in 1.3 to 3.6 s
-// without this and in 0.56 s with it. Safari has no idle callback; a moment after the page has loaded stands in.
+// When the visitor reaches for Messenger (the pointer on its sidebar item, or the keyboard's focus), the pointer is
+// read and the shell is loaded once with no app, in a hidden frame, then let go: its page and modules are then in the
+// cache the window's frame reads. The browser keeps a frame's cache apart by the page it sits in, so a prefetch from
+// this page would not reach it. On a cold cache a first open drew in 1.3 to 3.6 s without this and in 0.56 s with
+// it. Only a visitor who goes toward Messenger loads another site's page; nobody else's Foundry does.
+let warmed = false;
 function warmMessenger() {
-  messengerHolo();
+  if (warmed) return; warmed = true; messengerHolo();
   const warm = Object.assign(document.createElement("iframe"), { src: `${SHELL.href}#embed=1`, hidden: true, title: "" });
   warm.onload = () => setTimeout(() => warm.remove(), 3000);
   document.body.append(warm);
@@ -801,7 +803,6 @@ export function MessengerWindow() {
   const [asked, setAsked] = useState(false);
   const [opened, setOpened] = useState<Opened | null>(null);
   if (on && !asked) setAsked(true);
-  useEffect(() => { (window.requestIdleCallback ?? ((then: () => void) => setTimeout(then, 1500)))(warmMessenger); }, []);
   useEffect(() => { if (asked) messengerHolo().then((h) => setOpened(opening(h, { address: "messenger" }))); }, [asked]);
   if (!asked) return null;
   return (
