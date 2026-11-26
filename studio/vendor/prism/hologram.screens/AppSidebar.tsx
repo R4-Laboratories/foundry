@@ -414,6 +414,12 @@ export function AppSidebar() {
   // The window an item opens, by its name in the pool (HolospaceWindows), so reaching for the item opens it hidden.
   const setWarm = useSetAtom(warmAtom);
   const windowKey = (item: ReturnType<typeof itemOf>) => (item.to === "/store" ? "store" : item.to === "/messenger" ? "messenger" : item.custom ? holoOf(item.custom.target) : undefined);
+  // An app named by its repository is found in the index as the visitor reaches for it (asking for it), then warmed.
+  const reach = (item: ReturnType<typeof itemOf>) => {
+    const key = windowKey(item), t = item.custom?.target;
+    if (key) setWarm(key);
+    else if (t && "listed" in t) listed().then((all) => { setPrism(all); const a = all.find((x) => x.repository?.toLowerCase().split("/").pop() === t.listed); if (a) setWarm(a.holo.sha256); }, () => {});
+  };
   const remove = (to: string) => {
     const groups = layout.groups.map((g) => ({ ...g, items: g.items.filter((t) => t !== to) }));
     keep({ ...layout, order: layout.order.filter((t) => t !== to && !groups.some((g) => g.id === t && !g.items.length)), custom: layout.custom.filter((c) => c.id !== to), groups: groups.filter((g) => g.items.length) });
@@ -467,7 +473,7 @@ export function AppSidebar() {
   const row = (item: ReturnType<typeof itemOf>, handle: Handle, group?: Group) => {
     const plain = item.to === SEARCH || !!item.custom, editing = renaming === item.to;
     return (
-      <SidebarMenuItem key={item.to} {...(item.to === THEATER ? {} : handle(item.to))} {...(windowKey(item) ? { onPointerEnter: () => setWarm(windowKey(item)!), onFocusCapture: () => setWarm(windowKey(item)!) } : {})}>
+      <SidebarMenuItem key={item.to} {...(item.to === THEATER ? {} : handle(item.to))} {...(item.to === THEATER ? {} : { onPointerEnter: () => reach(item), onFocusCapture: () => reach(item) })}>
         <SidebarMenuButton asChild={editing || !plain} tooltip={tip(item.title)} isActive={item.custom ? item.to === lit : !plain && isActive(item.to, item.exact) && !(item.to === "/store" && lit)} {...(editing ? {} : open(item))}
           className="transition-[transform,box-shadow,background-color] duration-150">
           {editing ? <div><item.icon />{label(item.to, item.title)}</div> : plain ? <><item.icon />{label(item.to, item.title)}</> : <Link to={item.to}><item.icon />{label(item.to, item.title)}</Link>}
@@ -858,6 +864,10 @@ const spaceAtom = atom<Space>({});
 const reloadAtom = atom(0);
 // The toolbar's IDE control: each press asks the holospace in the window to open or close its IDE on the running app.
 const ideAtom = atom(0);
+// The IDE control reached for: the shown window boots its IDE out of sight (holospaceHostIde "warm"), so the press is
+// instant. Once the IDE has been opened on this visit, every app shown next has its IDE booted so too.
+const ideWarmAtom = atom(0);
+let ideUsed = false;
 const isHolo = (h: Holo | undefined): h is Holo => /^[0-9a-f]{64}$/.test(h?.sha256 ?? "") && !!h?.url?.startsWith("https://");
 const opening = (holo: Holo, space: Space): Opened => ({ src: `${SHELL.href}#${new URLSearchParams({ app: `sha256:${holo.sha256}`, holo: holo.url, embed: "1" })}`, space });
 // Every app the Prism index lists with its holo named, read once per page. The holospace judges each as it opens it.
@@ -909,11 +919,15 @@ function HolospaceWindow({ opened, failure, title, shown = true, name }: { opene
   useEffect(() => {
     if (ideAsks === handled.current) return;
     handled.current = ideAsks;
-    if (shown) frame.current?.contentWindow?.postMessage({ holospaceHostIde: "toggle" }, SHELL.origin);
+    if (shown) { ideUsed = true; frame.current?.contentWindow?.postMessage({ holospaceHostIde: "toggle" }, SHELL.origin); }
   }, [ideAsks, shown]);
+  const warmAsks = useAtomValue(ideWarmAtom);
+  const warmIde = () => frame.current?.contentWindow?.postMessage({ holospaceHostIde: "warm" }, SHELL.origin);
+  useEffect(() => { if (warmAsks && shown) warmIde(); }, [warmAsks, shown]); // eslint-disable-line react-hooks/exhaustive-deps
   const id = opened && `${opened.src}|${fresh}`;
   const [readyFor, setReadyFor] = useState<string | null>(null);
   const ready = !!id && readyFor === id;
+  useEffect(() => { if (ready && shown && ideUsed) { const t = setTimeout(warmIde, 800); return () => clearTimeout(t); } }, [ready, shown]); // eslint-disable-line react-hooks/exhaustive-deps
   const [said, setSaid] = useState<{ id: string | null; r?: Space }>({ id: null });
   const r = said.id === id ? said.r : undefined;
   useEffect(() => {
@@ -1107,6 +1121,7 @@ export function SiteHeader() {
   const [reloads, setReloads] = useAtom(reloadAtom);
   const space = useAtomValue(spaceAtom);
   const setIde = useSetAtom(ideAtom);
+  const setIdeWarm = useSetAtom(ideWarmAtom);
   // Reload opens the App Store's or Messenger's window again in a fresh holospace; anywhere else it reloads the page.
   const reload = () => (inWindow ? setReloads((n) => n + 1) : location.reload());
   return (
@@ -1128,6 +1143,7 @@ export function SiteHeader() {
         {/* Always in the bar: it acts once the window runs an app whose holospace offers the IDE. */}
         <button type="button" aria-label="Prism IDE: audit and edit this app's code" title="Prism IDE: audit and edit this app's code" aria-pressed={space.ide === "open"}
           disabled={!(inWindow && space.ide && space.ide !== "none")}
+          onPointerEnter={() => setIdeWarm((n) => n + 1)} onFocus={() => setIdeWarm((n) => n + 1)}
           onClick={() => setIde((n) => n + 1)} className={`${toolButton} aria-pressed:bg-foreground/15 aria-pressed:text-foreground`}>
           <CodeXml aria-hidden="true" />
         </button>
