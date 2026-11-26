@@ -2,8 +2,8 @@
   "spec": "prism/frame-lock/1",
   "source": {
     "repository": "Hologram-Technologies/holospace-shell",
-    "commit": "001a184a1d48efa2b8d52ccb9b02e4d4d74f3aed",
-    "raw": "https://raw.githubusercontent.com/Hologram-Technologies/holospace-shell/001a184a1d48efa2b8d52ccb9b02e4d4d74f3aed/frame/source/"
+    "commit": "8bbee9312bb2c10219badeee95be4505f090f037",
+    "raw": "https://raw.githubusercontent.com/Hologram-Technologies/holospace-shell/8bbee9312bb2c10219badeee95be4505f090f037/frame/source/"
   },
   "files": [
     {
@@ -128,7 +128,7 @@
     },
     {
       "path": "frame/panels.mjs",
-      "sha256": "3856ae131b518618f1e0b42d909a3d0695f8ebc5ef8fa0873422e8cf4ef74416"
+      "sha256": "1d6b68f464ffdd33e962648318d646ae696d6b365486081c028c6ece1ecccca9"
     },
     {
       "path": "frame/publish.mjs",
@@ -176,7 +176,7 @@
     },
     {
       "path": "identity/test.mjs",
-      "sha256": "af4159f3b3a79e659b56e5b47689abccf9ca1c01ebc751915ff1d229c7ad8313"
+      "sha256": "03dccf95cba2ddf7348e63dd5ce824defd4b5a2ae824c7304ff3dddf1985c776"
     },
     {
       "path": "lighthouserc.json",
