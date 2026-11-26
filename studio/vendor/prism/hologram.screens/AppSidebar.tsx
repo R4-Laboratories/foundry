@@ -854,6 +854,7 @@ const PRISM_OPS: Record<string, (frame: PrismFrame, m: PrismAsk) => unknown> = {
 function answerPrism(to: Window, m: PrismAsk) {
   const reply = (r: object) => to.postMessage({ holospacePrism: m.holospacePrism, ...r }, SHELL.origin);
   if (!Object.hasOwn(PRISM_OPS, m.op) || !window.__prismFrame) return reply({ ok: false, error: "prism.request" });
+  dispatchEvent(new Event("scroll"));   // the app is being used: the frame, which loads its Prism ID on the visitor's first move on this page, takes it as one
   window.__prismFrame().then((frame) => PRISM_OPS[m.op](frame as PrismFrame, m)).then((value) => reply({ ok: true, value: value ?? null }), (e) => reply({ ok: false, error: e?.code ?? e?.name ?? "refused" }));
 }
 function HolospaceWindow({ opened, failure, title, shown = true }: { opened: Opened | null; failure: string | null; title: string; shown?: boolean }) {

@@ -2,8 +2,8 @@
   "spec": "prism/frame-lock/1",
   "source": {
     "repository": "Hologram-Technologies/holospace-shell",
-    "commit": "988dc47f36d26ecc67eaf1d478e9d77916197571",
-    "raw": "https://raw.githubusercontent.com/Hologram-Technologies/holospace-shell/988dc47f36d26ecc67eaf1d478e9d77916197571/frame/source/"
+    "commit": "6f9a4756fb403d220e8e9482dec5b818f4445436",
+    "raw": "https://raw.githubusercontent.com/Hologram-Technologies/holospace-shell/6f9a4756fb403d220e8e9482dec5b818f4445436/frame/source/"
   },
   "files": [
     {
