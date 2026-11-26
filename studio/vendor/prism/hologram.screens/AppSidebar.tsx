@@ -16,7 +16,6 @@ import {
   Blocks,
   ChevronDown,
   CalendarDays,
-  ChevronRight,
   CirclePlus,
   CodeXml,
   Ellipsis,
@@ -182,10 +181,9 @@ type Custom = { id: string; title: string; target: Target; kind?: string };
 // An item's mark says what kind of app it opens, read once from the app's own words when it is added, as the store
 // files apps: a game shows a gamepad, a tax app a wallet. An app of no kind found keeps the window mark.
 const KINDS: [string, RegExp, LucideIcon][] = [
-  ["music", /\b(music|song|songs|radio|podcast|podcasts|audiobook|audiobooks|player)\b/i, Music],
   ["game", /\b(game|games|chess|shooter|arena|rpg|adventure|expedition|serpent|roulette)\b/i, Gamepad2], ["finance", /\b(tax|taxes|pay|payment|finance|money|card)\b/i, Wallet],
   ["health", /\b(health|fitness|marathon|training|run)\b/i, HeartPulse], ["learning", /\b(learn|learning|course|quiz|education)\b/i, GraduationCap],
-  ["code", /\b(code|developer|kernel|engine|compiler|platform)\b/i, SquareTerminal], ["security", /\b(security|verify|thread|audit)\b/i, ShieldCheck], ["events", /\b(event|events|rsvp|seat|calendar)\b/i, CalendarDays],
+  ["music", /\b(music|song|songs|radio|podcast|podcasts|audiobook|audiobooks|player)\b/i, Music], ["code", /\b(code|developer|kernel|engine|compiler|platform)\b/i, SquareTerminal], ["security", /\b(security|verify|thread|audit)\b/i, ShieldCheck], ["events", /\b(event|events|rsvp|seat|calendar)\b/i, CalendarDays],
 ];
 const kindOf = (words: string) => KINDS.find(([, test]) => test.test(words))?.[0];
 const markOf = (kind?: string) => KINDS.find(([k]) => k === kind)?.[2] ?? AppWindow;
