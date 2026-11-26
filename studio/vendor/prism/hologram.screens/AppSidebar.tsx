@@ -368,7 +368,10 @@ export function AppSidebar() {
   const [renaming, setRenaming] = useState<string | null>(null);
   const [picking, setPicking] = useState<string | null>(null);
   const [prism, setPrism] = useState<Listed[]>([]);
-  useEffect(() => { listed().then(setPrism, () => {}); }, [picking]);
+  // The Prism index is read only once the visitor asks for it (the picker, or an app open in the window), never
+  // when a page merely loads: a sidebar item named by its repository finds its build when it is pressed.
+  const opened = useLocation({ select: (l) => (l.search as { app?: string }).app });
+  useEffect(() => { if (picking || opened) listed().then(setPrism, () => {}); }, [picking, opened]);
   const holoOf = (t: Target) => ("holo" in t ? t.holo : "listed" in t ? prism.find((a) => a.repository?.toLowerCase().split("/").pop() === t.listed)?.holo.sha256 : undefined);
   const keep = (next: Layout) => { setLayout(next); try { localStorage.setItem(SIDEBAR_KEY, JSON.stringify(next)); } catch {} };
   const itemOf = (to: string): Nav & { custom?: Custom } => {
@@ -407,7 +410,6 @@ export function AppSidebar() {
     setPicking(null);
   };
   // A custom item that opens the Prism app in the window is the one lit, not the App Store it opens in.
-  const opened = useLocation({ select: (l) => (l.search as { app?: string }).app });
   const lit = layout.custom.find((c) => opened && holoOf(c.target) === opened)?.id;
   const remove = (to: string) => {
     const groups = layout.groups.map((g) => ({ ...g, items: g.items.filter((t) => t !== to) }));
@@ -856,9 +858,11 @@ const ideAtom = atom(0);
 const isHolo = (h: Holo | undefined): h is Holo => /^[0-9a-f]{64}$/.test(h?.sha256 ?? "") && !!h?.url?.startsWith("https://");
 const opening = (holo: Holo, space: Space): Opened => ({ src: `${SHELL.href}#${new URLSearchParams({ app: `sha256:${holo.sha256}`, holo: holo.url, embed: "1" })}`, space });
 // Every app the Prism index lists with its holo named, read once per page. The holospace judges each as it opens it.
+// The pointer is asked for past the browser's cache: the registry replaces its snapshot and drops the old one, so a
+// pointer kept for minutes names a snapshot that is gone (404), and nothing listed would open.
 let listing: Promise<Listed[]> | null = null;
 function listed(): Promise<Listed[]> {
-  listing ??= fetch(`${INDEX}current.json`).then((r) => r.json()).then((p) => fetch(INDEX + p.path)).then((r) => r.json())
+  listing ??= fetch(`${INDEX}current.json`, { cache: "no-cache" }).then((r) => r.json()).then((p) => fetch(INDEX + p.path)).then((r) => r.json())
     .then((index) => (index.apps as Listed[]).filter((a) => isHolo(a.holo)))
     .catch((error) => { listing = null; throw error; });
   return listing;
