@@ -294,4 +294,32 @@ export function roundTrip(input) {
   return null;
 }
 
+/** What the agent shows next: the question, any issue, notes, and progress. */
+export function nextTurn(answers) {
+  const { spec: bare, step, issue, refusal, notes } = compile(answers);
+  const spec = withAbout(bare, answers.about);
+  const done = STEPS.indexOf(step) === -1 ? STEPS.length : STEPS.indexOf(step);
+  const full = (() => {
+    try {
+      return validateSpec(spec);
+    } catch {
+      return null;
+    }
+  })();
+  if (full && step === 'review') {
+    const unexplained = full.properties.filter((p) => !p.why).map((p) => p.id);
+    if (unexplained.length) notes.push(`${unexplained.join(', ')} ${unexplained.length === 1 ? 'has' : 'have'} no reason. Lean proves ${unexplained.length === 1 ? 'it' : 'them'}, so say why each matters, or ask the user.`);
+  }
+  return {
+    step,
+    ...(issue ? { issue } : {}),
+    ...(notes.length ? { notes } : {}),
+    ...question(step, full ?? spec),
+    ...(step === 'fields' || step === 'outcomes' ? { inferred: `The app is called ${spec.name}.` } : {}),
+    progress: `${Math.min(done, 6)} of 6 answered`,
+    spec: full,
+    refusal: refusal ?? null,
+  };
+}
+
 export { describeCondition };
