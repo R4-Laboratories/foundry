@@ -843,12 +843,13 @@ const lookOf = () => (document.documentElement.dataset.holoImmersive === "on" ? 
 // shows (Messenger's) runs on, but tells the address bar nothing and opens nothing until it is shown again.
 // The visitor's one Prism ID, for the app in a holospace window (holospace-shell's servePrism): the app's own session,
 // which the holospace names https://<name>.holospace.invalid and the frame signs for no other name, data signed with
-// that session's key, a session checked, and this page's Prism ID panel. The keys never leave this page's frame.
-type PrismFrame = HTMLElement & { sessionFor(app: string): Promise<unknown>; signFor(app: string, data: Uint8Array): Promise<unknown>; panels(): Promise<{ verifySession(session: unknown, options: unknown): Promise<unknown> }> };
+// that session's key, a session checked, the app's own workspace key (derived for it, never this page's), and this
+// page's Prism ID panel. The keys never leave this page's frame.
+type PrismFrame = HTMLElement & { sessionFor(app: string): Promise<unknown>; signFor(app: string, data: Uint8Array): Promise<unknown>; workspaceFor(app: string): Promise<Uint8Array>; panels(): Promise<{ verifySession(session: unknown, options: unknown): Promise<unknown> }> };
 type PrismAsk = { holospacePrism: number; op: string; app: string; data: Uint8Array; session: unknown; options: unknown };
 const PRISM_OPS: Record<string, (frame: PrismFrame, m: PrismAsk) => unknown> = {
   session: (frame, m) => frame.sessionFor(m.app), sign: (frame, m) => frame.signFor(m.app, m.data),
-  verify: async (frame, m) => (await frame.panels()).verifySession(m.session, m.options), panel: () => openPrismId(),
+  verify: async (frame, m) => (await frame.panels()).verifySession(m.session, m.options), workspace: (frame, m) => frame.workspaceFor(m.app), panel: () => openPrismId(),
 };
 function answerPrism(to: Window, m: PrismAsk) {
   const reply = (r: object) => to.postMessage({ holospacePrism: m.holospacePrism, ...r }, SHELL.origin);
