@@ -335,21 +335,6 @@ export function renderModel(spec, { axioms = {}, specAddress = null } = {}) {
   return moduleText(n.module, ['Foundation.Bytes', 'Foundation.View.Text.V1.Model'], withAxioms(declarations(spec, n, { specAddress }), axioms));
 }
 
-/**
- * The seal: how an application says which spec it was built from. Its purpose,
- * then the spec's UOR content address in `[prism/spec/1 blake3:<hex>]` — the
- * same kappa the holo labels its own blobs with, so the spec is named the way
- * everything else in a holo is named.
- *
- * It is the model's `cargoDescription`, so it is inside the holo's model blob,
- * whose label is that blob's kappa and whose bytes the archive's footer
- * covers: changing the seal changes the holo, and the integrity check refuses
- * it. `specAddressOf` reads it back, and an app can be held to its spec with
- * nothing but the holo and the JSON. A blob of its own, whose label would be
- * exactly this address, is where the spec itself belongs; that is the Rust
- * builder's to add.
- */
-export const SPEC_SEAL_MARK = /\[prism\/spec\/1 (blake3:[0-9a-f]{64})\]/;
 export const describedBy = (spec, specAddress) => (specAddress ? `${spec.purpose || spec.title} [prism/spec/1 ${specAddress}]` : spec.purpose || spec.title);
 
 /** The proofs module, or null when the spec states no property. */

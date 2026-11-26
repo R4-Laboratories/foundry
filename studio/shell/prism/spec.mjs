@@ -32,21 +32,6 @@ export class SpecError extends Error {
   }
 }
 
-/**
- * Every rule a spec can be refused by. A refusal names its rule, so what was
- * refused can be counted without its text (../gaps.mjs); a test holds this
- * list to the rules the code names.
- */
-export const REFUSALS = Object.freeze([
-  'choice.comparison', 'choice.duplicate', 'choice.too-few', 'choice.too-many', 'choice.value', 'choice.word',
-  'condition.comparison', 'condition.format', 'condition.none', 'condition.number', 'condition.operand', 'condition.unknown-field',
-  'examples.format', 'examples.outcome', 'field.duplicate', 'field.kind', 'field.name', 'fields.format', 'fields.none', 'fields.too-many',
-  'meanings.shape', 'meanings.unknown',
-  'number.bound', 'number.bound-order', 'number.bounds', 'outcome.unknown', 'outcomes.duplicate', 'outcomes.reserved', 'outcomes.too-few', 'outcomes.word',
-  'properties.format', 'properties.kind', 'rules.format', 'rules.none', 'rules.otherwise', 'rules.too-many', 'spec.limits', 'spec.name', 'spec.purpose', 'spec.schema',
-  'text.character', 'text.length', 'text.space',
-]);
-
 const refuse = (message, where, rule) => {
   throw new SpecError(message, where, rule);
 };

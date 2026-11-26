@@ -19,9 +19,6 @@ import { SPEC_SCHEMA, SpecError, validateSpec } from './spec.mjs';
 
 export const SPEC_FILE = 'spec.json';
 
-/** Every rule reading spec.json can refuse by, beyond the spec's own (spec.mjs REFUSALS). */
-export const SPEC_FILE_REFUSALS = Object.freeze(['json.syntax', 'json.duplicate', 'json.number', 'json.member', 'json.shape']);
-
 const refuse = (message, where, rule) => {
   throw new SpecError(message, where, rule);
 };

@@ -225,9 +225,3 @@ export function lexleanLockText(current, files) {
   }
   return lock;
 }
-
-/** The live URL GitHub Pages gives a repository. */
-export const liveUrl = (repository) => {
-  const [owner, repo] = repository.split('/');
-  return `https://${owner.toLowerCase()}.github.io/${repo}/`;
-};
